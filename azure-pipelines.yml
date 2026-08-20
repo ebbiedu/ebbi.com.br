@@ -1,0 +1,28 @@
+trigger:
+  branches:
+    include:
+      - main
+      - master
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+  - task: NodeTool@0
+    displayName: 'Instalar Node.js'
+    inputs:
+      versionSpec: '20.x'
+
+  - script: |
+      npm ci || npm install
+    displayName: 'Instalar Dependências'
+
+  - script: |
+      npx vercel pull --yes --environment=production --token $(VERCEL_TOKEN)
+      npx vercel build --prod --token $(VERCEL_TOKEN)
+      npx vercel deploy --prebuilt --prod --token $(VERCEL_TOKEN)
+    displayName: 'Deploy Oficial para Vercel'
+    env:
+      VERCEL_TOKEN: $(VERCEL_TOKEN)
+      VERCEL_ORG_ID: $(VERCEL_ORG_ID)
+      VERCEL_PROJECT_ID: $(VERCEL_PROJECT_ID)
