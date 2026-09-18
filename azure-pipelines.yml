@@ -17,7 +17,7 @@ steps:
       versionSpec: '20.x'
 
   - script: |
-      npx vercel deploy --prod --token $(VERCEL_TOKEN) --yes
+      npx --yes vercel@34.3.0 deploy --prod --token $(VERCEL_TOKEN) --yes
     displayName: 'Deploy Oficial para Vercel'
     env:
       VERCEL_TOKEN: $(VERCEL_TOKEN)
