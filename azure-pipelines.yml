@@ -11,13 +11,13 @@ workspace:
   clean: all
 
 steps:
-  - task: UseNode@1
+  - task: NodeTool@0
     displayName: 'Instalar Node.js'
     inputs:
       versionSpec: '20.x'
 
   - script: |
-      npx --yes vercel@34.3.0 deploy --prod --token $(VERCEL_TOKEN) --yes
+      npx vercel deploy --prod --token $(VERCEL_TOKEN) --yes
     displayName: 'Deploy Oficial para Vercel'
     env:
       VERCEL_TOKEN: $(VERCEL_TOKEN)
