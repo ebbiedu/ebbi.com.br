@@ -13,17 +13,19 @@ workspace:
   clean: all
 
 steps:
-  - task: UseNode@1
-    displayName: 'Instalar Node.js 20.x'
-    inputs:
-      versionSpec: '20.x'
-
   - bash: |
       set -e
-      NODE20_BIN=$(find /opt/hostedtoolcache/node -maxdepth 3 -type d -name "bin" 2>/dev/null | grep "/20\." | head -n 1)
-      if [ -n "$NODE20_BIN" ]; then
-        export PATH="$NODE20_BIN:$PATH"
+      # Garante Node 20 via NVM ou NodeSource
+      if [ -s "$HOME/.nvm/nvm.sh" ]; then
+        . "$HOME/.nvm/nvm.sh"
+        nvm install 20
+        nvm use 20
       fi
+      if ! node -v 2>/dev/null | grep -q "^v20\."; then
+        curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+        sudo apt-get install -y nodejs
+      fi
+
       echo "Node ativo: $(node -v)"
       echo "NPM ativo: $(npm -v)"
 
