@@ -18,39 +18,28 @@ steps:
     inputs:
       versionSpec: '20.x'
 
-  - powershell: |
-      $nodeDir = "$(Node.Location)"
-      if (-not $nodeDir -or -not (Test-Path $nodeDir)) {
-          $searchDirs = @($env:AGENT_TOOLSDIRECTORY, "/opt/hostedtoolcache/node", "C:\agent\_work\_tool\node") | Where-Object { $_ -and (Test-Path $_) }
-          $found = Get-ChildItem -Path $searchDirs -Recurse -Filter "node*" -ErrorAction SilentlyContinue | Where-Object { ($_.Name -eq "node" -or $_.Name -eq "node.exe") -and $_.FullName -match "[/\\]20\." } | Select-Object -First 1
-          if ($found) { $nodeDir = $found.DirectoryName }
-      }
+  - bash: |
+      set -e
+      NODE20_BIN=$(find /opt/hostedtoolcache/node -maxdepth 3 -type d -name "bin" 2>/dev/null | grep "/20\." | head -n 1)
+      if [ -n "$NODE20_BIN" ]; then
+        export PATH="$NODE20_BIN:$PATH"
+      fi
+      echo "Node ativo: $(node -v)"
+      echo "NPM ativo: $(npm -v)"
 
-      $env:PATH = "$nodeDir$([System.IO.Path]::PathSeparator)$env:PATH"
-      Write-Host "Node 20 ativado em: $nodeDir"
-      Write-Host "Versao ativa do Node:"
-      node -v
+      npm install -g vercel@latest
 
-      $npmCmd = Join-Path $nodeDir "npm"
-      if (-not (Test-Path $npmCmd)) { $npmCmd = Join-Path $nodeDir "npm.cmd" }
+      ORG_ID="${VERCEL_ORG_ID:-team_p8WFl6ZpBdEIhsjz4FJNBsJs}"
+      PROJECT_ID="${VERCEL_PROJECT_ID:-prj_NEO3l69tM8xU8pEupP2VzMLzTKAr}"
 
-      $vercelCmd = Join-Path $nodeDir "vercel"
-      if (-not (Test-Path $vercelCmd)) { $vercelCmd = Join-Path $nodeDir "vercel.cmd" }
+      mkdir -p .vercel
+      cat << EOF > .vercel/project.json
+      {"orgId":"$ORG_ID","projectId":"$PROJECT_ID"}
+      EOF
 
-      if (-not (Test-Path $vercelCmd)) {
-          Write-Host "Instalando Vercel CLI via $npmCmd..."
-          & $npmCmd install -g vercel@latest
-      }
-
-      $orgId = if ($env:VERCEL_ORG_ID) { $env:VERCEL_ORG_ID } else { 'team_p8WFl6ZpBdEIhsjz4FJNBsJs' }
-      $projectId = if ($env:VERCEL_PROJECT_ID) { $env:VERCEL_PROJECT_ID } else { 'prj_NEO3l69tM8xU8pEupP2VzMLzTKAr' }
-
-      New-Item -ItemType Directory -Force -Path .vercel
-      "{`"orgId`":`"$orgId`",`"projectId`":`"$projectId`"}" | Out-File -FilePath .vercel/project.json -Encoding utf8
-
-      $token = if ($env:VERCEL_TOKEN) { $env:VERCEL_TOKEN } else { $env:VERCEL_DEPLOYMENT }
-      & $vercelCmd deploy --prod --token=$token --yes --scope $orgId
-      Remove-Item -Recurse -Force .vercel
+      TOKEN="${VERCEL_TOKEN:-$VERCEL_DEPLOYMENT}"
+      vercel deploy --prod --token="$TOKEN" --yes --scope "$ORG_ID"
+      rm -rf .vercel
     displayName: 'Deploy Oficial para Vercel'
     env:
       VERCEL_TOKEN: $(VERCEL_TOKEN)
