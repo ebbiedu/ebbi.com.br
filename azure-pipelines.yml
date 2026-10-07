@@ -18,9 +18,19 @@ steps:
       versionSpec: '20.x'
 
   - powershell: |
-      $node20 = Get-ChildItem "C:\agent\_work\_tool\node" -Recurse -Filter "node.exe" -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match "20\." } | Select-Object -First 1
+      $searchDirs = @(
+          $env:AGENT_TOOLSDIRECTORY,
+          "C:\agent\_work\_tool",
+          "/opt/hostedtoolcache",
+          "/home/vsts/work/_tool"
+      ) | Where-Object { $_ -and (Test-Path $_) }
+
+      $node20 = Get-ChildItem -Path $searchDirs -Recurse -Filter "node*" -ErrorAction SilentlyContinue |
+          Where-Object { ($_.Name -eq "node.exe" -or $_.Name -eq "node") -and $_.FullName -match "[/\\]20\." } |
+          Select-Object -First 1
+
       if ($node20) {
-          $env:PATH = "$($node20.DirectoryName);$env:PATH"
+          $env:PATH = "$($node20.DirectoryName)$([System.IO.Path]::PathSeparator)$env:PATH"
           Write-Host "Node 20 ativado: $($node20.FullName)"
       }
       Write-Host "Versao ativa do Node:"
