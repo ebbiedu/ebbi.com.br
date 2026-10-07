@@ -7,6 +7,7 @@ trigger:
 
 pool:
   name: Azure Pipelines
+  vmImage: 'ubuntu-latest'
 
 workspace:
   clean: all
@@ -18,23 +19,23 @@ steps:
       versionSpec: '20.x'
 
   - powershell: |
-      $searchDirs = @(
-          $env:AGENT_TOOLSDIRECTORY,
-          "C:\agent\_work\_tool",
-          "/opt/hostedtoolcache",
-          "/home/vsts/work/_tool"
-      ) | Where-Object { $_ -and (Test-Path $_) }
-
-      $node20 = Get-ChildItem -Path $searchDirs -Recurse -Filter "node*" -ErrorAction SilentlyContinue |
-          Where-Object { ($_.Name -eq "node.exe" -or $_.Name -eq "node") -and $_.FullName -match "[/\\]20\." } |
-          Select-Object -First 1
-
+      if ($env:NODE_LOCATION -and (Test-Path $env:NODE_LOCATION)) {
+          $env:PATH = "$env:NODE_LOCATION$([System.IO.Path]::PathSeparator)$env:PATH"
+      }
+      $searchDirs = @($env:NODE_LOCATION, $env:AGENT_TOOLSDIRECTORY, "/opt/hostedtoolcache", "C:\agent\_work\_tool") | Where-Object { $_ -and (Test-Path $_) }
+      $node20 = Get-ChildItem -Path $searchDirs -Recurse -Filter "node*" -ErrorAction SilentlyContinue | Where-Object { ($_.Name -eq "node.exe" -or $_.Name -eq "node") -and $_.FullName -match "[/\\]20\." } | Select-Object -First 1
       if ($node20) {
           $env:PATH = "$($node20.DirectoryName)$([System.IO.Path]::PathSeparator)$env:PATH"
           Write-Host "Node 20 ativado: $($node20.FullName)"
       }
       Write-Host "Versao ativa do Node:"
       node -v
+
+      if (-not (Get-Command vercel -ErrorAction SilentlyContinue)) {
+          Write-Host "Instalando Vercel CLI no Node 20..."
+          npm install -g vercel@latest
+      }
+
       $orgId = if ($env:VERCEL_ORG_ID) { $env:VERCEL_ORG_ID } else { 'team_p8WFl6ZpBdEIhsjz4FJNBsJs' }
       $projectId = if ($env:VERCEL_PROJECT_ID) { $env:VERCEL_PROJECT_ID } else { 'prj_NEO3l69tM8xU8pEupP2VzMLzTKAr' }
 
@@ -42,10 +43,11 @@ steps:
       "{`"orgId`":`"$orgId`",`"projectId`":`"$projectId`"}" | Out-File -FilePath .vercel/project.json -Encoding utf8
 
       $token = if ($env:VERCEL_TOKEN) { $env:VERCEL_TOKEN } else { $env:VERCEL_DEPLOYMENT }
-      npx --yes --package=vercel vercel deploy --prod --token=$token --yes --scope $orgId
+      vercel deploy --prod --token=$token --yes --scope $orgId
       Remove-Item -Recurse -Force .vercel
     displayName: 'Deploy Oficial para Vercel'
     env:
+      NODE_LOCATION: $(Node.Location)
       VERCEL_TOKEN: $(VERCEL_TOKEN)
       VERCEL_DEPLOYMENT: $(vercel-deployment)
       VERCEL_ORG_ID: $(VERCEL_ORG_ID)
