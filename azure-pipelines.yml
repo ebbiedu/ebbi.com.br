@@ -29,7 +29,7 @@ steps:
       echo "Node ativo: $(node -v)"
       echo "NPM ativo: $(npm -v)"
 
-      npm install -g vercel@latest
+      npm install -g vercel@62.5.0 || npm install -g vercel
 
       ORG_ID="${VERCEL_ORG_ID:-team_p8WFl6ZpBdEIhsjz4FJNBsJs}"
       PROJECT_ID="${VERCEL_PROJECT_ID:-prj_NEO3l69tM8xU8pEupP2VzMLzTKAr}"
