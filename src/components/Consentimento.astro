@@ -1,0 +1,65 @@
+---
+import { site } from '../config';
+---
+{/* Google Analytics e Tag Manager só carregam depois do aceite (LGPD). */}
+<section id="cookies" aria-label="Aviso de cookies" data-ga={site.ga} data-gtm={site.gtm} hidden>
+  <p>Usamos cookies de análise para entender o uso do site. Você aceita?</p>
+  <div>
+    <button type="button" class="botao contorno" data-escolha="recusado">Recusar</button>
+    <button type="button" class="botao" data-escolha="aceito">Aceitar</button>
+  </div>
+</section>
+
+<script>
+  const CHAVE: string = 'ebbi-cookies';
+  const aviso: HTMLElement = document.getElementById('cookies')!;
+  const { ga, gtm } = aviso.dataset as { ga: string; gtm: string };
+  let carregado: boolean = false;
+
+  function script(src: string): void {
+    const s: HTMLScriptElement = document.createElement('script');
+    s.async = true;
+    s.src = src;
+    document.head.append(s);
+  }
+  function carregar(): void {
+    if (carregado) return;
+    carregado = true;
+    const w = window as unknown as { dataLayer: unknown[] };
+    w.dataLayer = w.dataLayer || [];
+    // O gtag exige o objeto `arguments`, e não um array.
+    function gtag(..._args: unknown[]): void { w.dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', ga);
+    w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    script(`https://www.googletagmanager.com/gtag/js?id=${ga}`);
+    script(`https://www.googletagmanager.com/gtm.js?id=${gtm}`);
+  }
+
+  let escolha: string | null = null;
+  try { escolha = localStorage.getItem(CHAVE); } catch {}
+  if (escolha === 'aceito') carregar();
+  else if (escolha !== 'recusado') aviso.hidden = false;
+
+  aviso.addEventListener('click', (e: MouseEvent) => {
+    const nova: string | undefined = (e.target as Element).closest<HTMLElement>('[data-escolha]')?.dataset.escolha;
+    if (!nova) return;
+    try { localStorage.setItem(CHAVE, nova); } catch {}
+    aviso.hidden = true;
+    if (nova === 'aceito') carregar();
+    // Scripts já carregados só saem da página com uma recarga.
+    else if (carregado) location.reload();
+  });
+  document.getElementById('rever-cookies')?.addEventListener('click', () => {
+    aviso.hidden = false;
+    aviso.querySelector('button')?.focus();
+  });
+</script>
+
+<style>
+  #cookies { position: fixed; z-index: 40; right: 16px; bottom: 16px; left: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; max-width: 560px; margin-left: auto; padding: 16px 18px; border: 1px solid var(--linha); border-radius: 16px; background: var(--superficie); box-shadow: 0 14px 40px rgb(0 0 0 / 0.22); }
+  p { flex: 1 1 230px; font-size: 14px; line-height: 1.5; }
+  div { display: flex; gap: 8px; }
+  .botao { min-height: 44px; padding: 8px 16px; font-size: 14px; }
+  @media print { #cookies { display: none; } }
+</style>

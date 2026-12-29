@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/ebbi-logo-oficial.png';
+import leadsoft from '../assets/leadsoft.png';
+import { site } from '../config';
+
+const ano: number = new Date().getFullYear();
+---
+<footer class="rodape">
+  <div class="shell grade">
+    <div>
+      <a href="/" class="marca" title="Ir para a página inicial da Ebbi Edu">
+        <Image src={logo} alt="Ebbi Edu, página inicial" width={104} densities={[1, 2]} class="logo" />
+      </a>
+      <p>Microaprendizagem para transformar conhecimento em comportamento.</p>
+    </div>
+    <nav aria-label="Rodapé">
+      <a href="/#curso" title="Por que fazer o curso de NR-1 para gestores">O curso</a>
+      <a href="/#metodo" title="Conhecer o método Ebbi de microaprendizagem">Método</a>
+      <a href="/#plataforma" title="Ver a plataforma no celular e no computador">Plataforma</a>
+      <a href="/autoavaliacao_nr-1" title="Fazer a autoavaliação gratuita Roda NR-1">Autoavaliação NR-1</a>
+    </nav>
+    <address>
+      <a href={`mailto:${site.email}`} title="Enviar e-mail para a Ebbi Edu">{site.email}</a>
+      <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" title="Conversar com a Ebbi Edu pelo WhatsApp (abre em nova aba)">WhatsApp<span class="sr-only"> (abre em nova aba)</span></a>
+      <a href={site.instagram} target="_blank" rel="noopener noreferrer" title="Ver o Instagram da Ebbi Edu (abre em nova aba)">Instagram<span class="sr-only"> (abre em nova aba)</span></a>
+      <button id="rever-cookies" type="button" title="Rever ou alterar a sua escolha sobre cookies de análise">Preferências de cookies</button>
+    </address>
+    <div class="base">
+      <p>© {ano} {site.nome}. Todos os direitos reservados.</p>
+      <p class="credito">
+        <Image src={leadsoft} alt="" width={20} height={20} densities={[1, 2]} />
+        <span>
+          Site desenvolvido por{' '}
+          <a href={site.leadsoft} target="_blank" rel="noopener" title="Conhecer a LeadSoft Soluções Web, desenvolvedora deste site (abre em nova aba)">LeadSoft® Soluções Web<span class="sr-only"> (abre em nova aba)</span></a>
+        </span>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .rodape { padding-block: 56px 28px; border-top: 1px solid var(--linha); background: var(--fundo); color: var(--texto-2); font-size: 15px; }
+  .grade { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 36px 48px; }
+  .marca { display: inline-block; margin-bottom: 14px; }
+  :global([data-theme='dark']) .logo { filter: brightness(0) invert(1); }
+  .grade > div:first-child p { max-width: 320px; }
+  nav, address { display: flex; flex-direction: column; align-items: flex-start; font-style: normal; }
+  nav a, address a, button { padding: 8px 0; text-decoration: none; }
+  button { border: 0; color: inherit; background: none; cursor: pointer; }
+  nav a:hover, address a:hover, button:hover { color: var(--destaque); text-decoration: underline; }
+  .base { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding-top: 24px; border-top: 1px solid var(--linha); font-size: 14px; }
+  .credito { display: flex; align-items: center; gap: 8px; }
+  .credito a { color: var(--texto); font-weight: 700; }
+  .credito a:hover { color: var(--destaque); }
+  @media (max-width: 700px) { .grade { grid-template-columns: 1fr; gap: 24px; } }
+  @media (scripting: none) { button { display: none; } }
+  @media print { .rodape { display: none; } }
+</style>

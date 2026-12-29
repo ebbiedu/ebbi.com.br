@@ -1,20 +1,36 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# Site da Ebbi Edu
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+Site institucional publicado em [ebbi.com.br](https://ebbi.com.br), feito em [Astro](https://astro.build) e hospedado no GitHub Pages.
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+| Página | Arquivo |
+|---|---|
+| Curso NR-1 para Gestores (`/`) | `src/pages/index.astro` |
+| Roda NR-1 (`/autoavaliacao_nr-1`) | `src/pages/autoavaliacao_nr-1.astro` |
+| Página não encontrada | `src/pages/404.astro` |
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+## Desenvolvimento
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+Requer Node 22.23.4 ou mais novo.
+
+```sh
+npm install
+npm run dev      # servidor local
+npm run verify   # tipos, build e checagens de links e SEO
+npm run imagens  # recria ícones e imagens de compartilhamento
+```
+
+## Onde mudar
+
+- **Contato, títulos, descrições e IDs de análise:** `src/config.ts`. Ao mudar o conteúdo de uma página, atualize `atualizadaEm`, usada no sitemap.
+- **Textos e perguntas:** `src/data/`. A mesma fonte alimenta as páginas, os dados estruturados e o `llms-full.txt`.
+- **Cores dos temas claro e escuro:** `src/styles/global.css`.
+
+## Publicação
+
+Todo push na `main` roda `.github/workflows/deploy.yml`: build, checagens, Lighthouse e publicação. Se uma checagem falhar, o site no ar não muda.
+
+O Google Analytics e o Tag Manager só carregam depois que o visitante aceita os cookies.
+
+---
+
+Desenvolvido por [LeadSoft® Soluções Web](https://www.leadsoft.inf.br/).

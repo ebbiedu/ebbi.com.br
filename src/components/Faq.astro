@@ -1,0 +1,31 @@
+---
+import type { Pergunta } from '../data/faq';
+
+interface Props {
+  itens: Pergunta[];
+}
+const { itens } = Astro.props;
+---
+<section class="section shell" id="duvidas" aria-labelledby="duvidas-titulo">
+  <div class="cabeca">
+    <span class="kicker">Dúvidas frequentes</span>
+    <h2 class="titulo" id="duvidas-titulo">Perguntas e respostas</h2>
+  </div>
+  <dl>
+    {itens.map((i) => (
+      <div>
+        <dt>{i.pergunta}</dt>
+        <dd>{i.resposta}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  dl { display: grid; gap: 0; margin: 0; }
+  dl > div { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px 40px; padding-block: 26px; border-top: 1px solid var(--linha); }
+  dt { font-size: 18px; font-weight: 750; line-height: 1.4; }
+  dd { margin: 0; color: var(--texto-2); }
+  @media (max-width: 760px) { dl > div { grid-template-columns: 1fr; } }
+  @media print { section { display: none; } }
+</style>

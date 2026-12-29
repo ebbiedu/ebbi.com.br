@@ -1,0 +1,19 @@
+---
+import { paginas } from '../config';
+import Base from '../layouts/Base.astro';
+---
+<Base pagina={{ ...paginas.inicio, titulo: 'Página não encontrada | Ebbi Edu', descricao: 'O endereço acessado não existe no site da Ebbi Edu.' }} indexar={false}>
+  <section class="section shell">
+    <span class="kicker">Erro 404</span>
+    <h1 class="titulo">Página não encontrada</h1>
+    <p class="texto">O endereço que você acessou não existe ou mudou de lugar.</p>
+    <div class="acoes">
+      <a class="botao" href="/" title="Ir para a página inicial da Ebbi Edu">Ir para o início</a>
+      <a class="botao contorno" href="/autoavaliacao_nr-1" title="Fazer a autoavaliação gratuita Roda NR-1">Fazer Autoavaliação NR-1</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .acoes { margin-top: 30px; }
+</style>

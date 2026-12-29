@@ -116,3 +116,8 @@ dist
 .pnp.*
 .vercel
 .env*
+
+# Astro e Lighthouse CI
+.astro/
+dist/
+.lighthouseci/

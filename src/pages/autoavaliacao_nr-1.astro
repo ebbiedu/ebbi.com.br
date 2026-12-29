@@ -1,0 +1,307 @@
+---
+import Faq from '../components/Faq.astro';
+import { absoluta, paginas, site } from '../config';
+import { faqRoda } from '../data/faq';
+import { faqJsonLd } from '../data/jsonld';
+import { avisoClinico, dimensoes, escala, poligono, ponto } from '../data/roda';
+import Base from '../layouts/Base.astro';
+
+const url: string = absoluta(paginas.roda.caminho);
+const total: number = dimensoes.length * 3;
+const jsonLd: object[] = [
+  {
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: paginas.roda.titulo,
+    description: paginas.roda.descricao,
+    inLanguage: 'pt-BR',
+    dateModified: paginas.roda.atualizadaEm,
+    isPartOf: { '@id': `${site.url}/#website` },
+    breadcrumb: { '@id': `${url}#breadcrumb` },
+    mainEntity: { '@id': `${url}#app` },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    '@id': `${url}#breadcrumb`,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Início', item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Autoavaliação NR-1', item: url },
+    ],
+  },
+  {
+    '@type': 'WebApplication',
+    '@id': `${url}#app`,
+    name: 'Roda NR-1 para Gestores',
+    url,
+    description:
+      'Autoavaliação com 30 perguntas cobrindo 10 dimensões comportamentais da liderança preventiva em NR-1.',
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'pt-BR',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+    provider: { '@id': `${site.url}/#organization` },
+  },
+  faqJsonLd(faqRoda),
+];
+
+const objetivos: { icone: string; titulo: string; texto: string }[] = [
+  { icone: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>', titulo: 'Olhar para o comportamento', texto: 'As perguntas focam ações observáveis do gestor, não traços de personalidade.' },
+  { icone: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', titulo: 'Encontrar oportunidades', texto: 'O resultado mostra equilíbrio entre dimensões, facilitando a escolha de prioridades de desenvolvimento.' },
+  { icone: '<path d="m5 13 4 4L19 7"/>', titulo: 'Gerar ação prática', texto: 'Ao final, escolha um comportamento simples para testar na rotina e acompanhar seus efeitos.' },
+];
+
+/** Branco ou tinta escura, o que tiver mais contraste com a cor da dimensão. */
+function textoSobre(hex: string): string {
+  const [r, g, b]: number[] = [1, 3, 5].map((i) => {
+    const c: number = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.19 ? '#11142b' : '#ffffff';
+}
+const fatias: string = dimensoes.map((d, i) => `${d.color} ${i * 10}% ${(i + 1) * 10}%`).join(',');
+---
+<Base pagina={paginas.roda} jsonLd={jsonLd}>
+  <section class="hero" aria-labelledby="hero-titulo">
+    <div class="shell hero-grade">
+      <div>
+        <span class="kicker">NR-1 • Liderança e riscos psicossociais</span>
+        <h1 id="hero-titulo">Roda NR-1 <em>para gestores</em></h1>
+        <p class="texto">Uma autoavaliação para ampliar a consciência sobre comportamentos de liderança que podem funcionar como fatores de proteção ou contribuir para ampliar riscos psicossociais no trabalho.</p>
+        <div class="acoes">
+          <a class="botao" href="#avaliacao" title="Ir para as perguntas da autoavaliação">Fazer autoavaliação</a>
+          <a class="botao contorno" href="#objetivo" title="Ler o objetivo da Roda NR-1">Entender o objetivo</a>
+        </div>
+        <p class="nota">Leva cerca de 6 a 8 minutos. As respostas ficam somente no seu navegador.</p>
+      </div>
+      <div class="roda" style={`background:conic-gradient(${fatias})`}>
+        <p>10 dimensões da liderança preventiva</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section shell" id="objetivo" aria-labelledby="objetivo-titulo">
+    <div class="cabeca">
+      <span class="kicker">Antes de começar</span>
+      <h2 class="titulo" id="objetivo-titulo">O objetivo não é dar uma nota ao gestor. É aumentar consciência.</h2>
+      <p class="texto">Na gestão de riscos psicossociais, comportamentos cotidianos importam: a forma de cobrar, ouvir, priorizar, reagir a erros, acolher relatos e organizar o trabalho pode influenciar diretamente a experiência das pessoas. Esta roda ajuda você a observar dez dimensões práticas da sua atuação e identificar onde já existem comportamentos protetivos e onde vale experimentar ajustes.</p>
+    </div>
+    <div class="grade-3">
+      {objetivos.map((o) => (
+        <article class="cartao">
+          <span class="icone"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={o.icone} /></span>
+          <h3>{o.titulo}</h3>
+          <p>{o.texto}</p>
+        </article>
+      ))}
+    </div>
+    <p class="aviso"><strong>Importante:</strong> {avisoClinico}</p>
+  </section>
+
+  <section class="avaliacao section" id="avaliacao" aria-labelledby="avaliacao-titulo">
+    <div class="shell">
+      <div class="cabeca">
+        <span class="kicker">Autoavaliação</span>
+        <h2 class="titulo" id="avaliacao-titulo">Como você lidera no dia a dia?</h2>
+        <p class="texto">Responda pensando no seu comportamento mais frequente nas últimas semanas, não no que você acredita que deveria fazer.</p>
+      </div>
+      <noscript><p class="aviso">Para gerar a sua roda, ative o JavaScript no navegador.</p></noscript>
+      <form id="form" novalidate>
+        <div class="progresso">
+          <p class="escala"><strong>Escala:</strong> {escala.map((e, i) => `${i + 1} = ${e}`).join(' • ')}</p>
+          <div class="linha"><span id="progresso-texto">0 de {total} respostas</span><span id="progresso-pct" aria-hidden="true">0%</span></div>
+          <progress id="progresso" value="0" max={total} aria-label="Progresso da autoavaliação"></progress>
+        </div>
+        <div class="blocos">
+          {dimensoes.map((d, di) => (
+            <section class="bloco" aria-labelledby={`dim-${d.key}`}>
+              <div class="bloco-topo">
+                <span class="selo" style={`background:${d.color};color:${textoSobre(d.color)}`} aria-hidden="true">{di + 1}</span>
+                <h3 id={`dim-${d.key}`}>{d.full}</h3>
+              </div>
+              {d.qs.map((q, qi) => (
+                <fieldset>
+                  <legend>{q}</legend>
+                  <div class="notas">
+                    {escala.map((e, i) => (
+                      <label title={`${i + 1} = ${e}`}>
+                        <input type="radio" name={`q${di * 3 + qi + 1}`} value={i + 1} data-dim={d.key} />
+                        <span>{i + 1}<span class="sr-only"> = {e}</span></span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </section>
+          ))}
+        </div>
+        <p class="erro" id="erro" role="alert"></p>
+        <div class="acoes centro">
+          <button class="botao" type="submit">Ver minha Roda NR-1</button>
+          <button class="botao contorno" type="reset">Limpar respostas</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="resultado section shell" id="resultado" aria-labelledby="resultado-titulo" hidden>
+    <div class="cabeca">
+      <span class="kicker">Seu resultado</span>
+      <h2 class="titulo" id="resultado-titulo" tabindex="-1">Sua Roda NR-1</h2>
+      <p class="texto">Use o desenho como ponto de partida para reflexão. Um eixo menor não é um rótulo: é uma hipótese de desenvolvimento para observar no trabalho real.</p>
+    </div>
+    <div class="resultado-grade">
+      <div class="cartao geral">
+        <h3>Visão geral</h3>
+        <p class="media"><b id="media">0,0</b> / 5</p>
+        <p id="media-texto"></p>
+        <button class="botao" id="imprimir" type="button">Imprimir / salvar em PDF</button>
+      </div>
+      <div class="cartao">
+        <h3>Equilíbrio entre as 10 dimensões</h3>
+        <svg class="radar" viewBox="-225 -165 450 330" role="img" aria-label="Radar das 10 dimensões; os valores estão na lista de leitura prática">
+          {[1, 2, 3, 4, 5].map((n) => <polygon class="grade" points={poligono(Array(10).fill(n * 24))} />)}
+          {dimensoes.map((d, i) => {
+            const [x, y] = ponto(i, 120);
+            const [tx, ty] = ponto(i, 142);
+            return (
+              <>
+                <line class="grade" x1="0" y1="0" x2={x.toFixed(1)} y2={y.toFixed(1)} />
+                <text x={tx.toFixed(1)} y={ty.toFixed(1)} text-anchor={Math.abs(tx) < 5 ? 'middle' : tx > 0 ? 'start' : 'end'} dominant-baseline="middle" dx={Math.abs(tx) < 5 ? 0 : tx > 0 ? -14 : 14}>{d.name}</text>
+              </>
+            );
+          })}
+          <polygon id="area" />
+          {dimensoes.map((d) => <circle class="marcador" r="5" fill={d.color} />)}
+        </svg>
+        <p class="legenda">Quanto mais próximo da borda, mais consistente é o comportamento percebido.</p>
+      </div>
+      <div class="cartao">
+        <h3>Leitura prática</h3>
+        <div class="leitura bom"><h4>Ponto mais consistente</h4><p id="forte"></p></div>
+        <div class="leitura atencao"><h4>Prioridade de atenção</h4><p id="fraco"></p></div>
+        <dl id="lista">
+          {dimensoes.map((d) => <div><dt>{d.full}</dt><dd></dd></div>)}
+        </dl>
+        <p class="reflexao"><strong>Pergunta de fechamento</strong> Qual pequeno comportamento você pode testar a partir de amanhã para fortalecer seu eixo de menor pontuação?</p>
+      </div>
+    </div>
+  </section>
+
+  <Faq itens={faqRoda} />
+
+  <section class="final section" aria-labelledby="final-titulo">
+    <div class="shell">
+      <span class="kicker claro">Da consciência à ação</span>
+      <h2 class="titulo" id="final-titulo">Uma roda não muda comportamento. Uma experiência bem escolhida pode mudar.</h2>
+      <p class="texto">Escolha um eixo para trabalhar, defina uma ação pequena e observável, aplique durante alguns dias e peça evidências ao próprio trabalho: o que mudou nas conversas, nas decisões e na resposta da equipe?</p>
+      <div class="acoes">
+        <a class="botao laranja" href="/#curso" title="Conhecer o Curso de NR-1 para Gestores">Conhecer o curso NR-1</a>
+        <a class="botao vazado" href="#avaliacao" title="Voltar às perguntas da autoavaliação">Refazer avaliação</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/roda';
+</script>
+
+<style>
+  .hero { overflow: hidden; background: radial-gradient(circle at 88% 17%, rgb(242 184 75 / 0.2), transparent 26%), radial-gradient(circle at 73% 65%, rgb(239 122 82 / 0.14), transparent 32%), linear-gradient(180deg, var(--fundo), var(--hero-fim)); }
+  .hero-grade { display: grid; grid-template-columns: 1.08fr 0.92fr; align-items: center; gap: 60px; padding-block: 76px; }
+  h1 { margin-bottom: 20px; font-size: clamp(42px, 6vw, 72px); font-weight: 800; line-height: 1; letter-spacing: -0.05em; }
+  h1 em { display: block; color: var(--destaque); font-style: normal; }
+  .hero .acoes { margin-top: 28px; }
+  .nota { margin-top: 16px; color: var(--texto-2); font-size: 14px; }
+  .roda { display: grid; place-items: center; width: min(380px, 84%); aspect-ratio: 1; margin: auto; border-radius: 50%; box-shadow: var(--sombra); }
+  .roda p { display: grid; place-items: center; width: 82%; aspect-ratio: 1; padding: 18%; border-radius: 50%; background: var(--superficie); font-size: clamp(17px, 2vw, 23px); font-weight: 800; line-height: 1.25; text-align: center; }
+  .aviso { margin-top: 24px; padding: 18px 20px; border: 1px solid var(--quente-linha); border-radius: 18px; background: var(--quente-fundo); font-size: 15px; }
+  .aviso strong { color: var(--quente); }
+
+  .avaliacao { background: var(--suave); border-block: 1px solid var(--linha); }
+  .progresso { position: sticky; z-index: 20; top: var(--topo); margin-bottom: 22px; padding-block: 12px; background: var(--suave); }
+  .escala { margin-bottom: 8px; color: var(--texto-2); font-size: 14px; line-height: 1.45; }
+  .escala strong { color: var(--texto); }
+  .linha { display: flex; justify-content: space-between; color: var(--texto-2); font-size: 14px; }
+  progress { display: block; width: 100%; height: 8px; margin-top: 6px; overflow: hidden; border: 0; border-radius: 99px; background: var(--linha); appearance: none; }
+  progress::-webkit-progress-bar { background: var(--linha); }
+  progress::-webkit-progress-value { background: var(--destaque); transition: inline-size 0.25s; }
+  progress::-moz-progress-bar { background: var(--destaque); }
+  .blocos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .bloco { padding: 22px; border: 1px solid var(--linha); border-radius: 22px; background: var(--superficie); }
+  .bloco-topo { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .bloco-topo h3 { font-size: 18px; }
+  .selo { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px; font-weight: 900; }
+  fieldset { min-width: 0; margin: 0; padding: 16px 0; border: 0; border-top: 1px solid var(--linha); }
+  .bloco-topo + fieldset { border-top: 0; }
+  fieldset:global(.falta) { margin-inline: -10px; padding-inline: 10px; border-radius: 12px; background: var(--quente-fundo); }
+  legend { float: left; width: 100%; margin-bottom: 12px; padding: 0; font-size: 15px; line-height: 1.5; }
+  .notas { clear: both; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .notas label { position: relative; cursor: pointer; }
+  .notas input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .notas label > span { display: grid; place-items: center; min-height: 46px; border: 1px solid var(--linha-forte); border-radius: 13px; font-size: 15px; font-weight: 800; }
+  .notas input:hover + span { border-color: var(--destaque); color: var(--destaque); }
+  .notas input:checked + span { border-color: transparent; color: #fff; background: linear-gradient(135deg, var(--azul), var(--violeta)); background-origin: border-box; }
+  .notas input:focus-visible + span { outline: 3px solid var(--destaque); outline-offset: 3px; }
+  .erro { min-height: 26px; margin-block: 18px 10px; color: var(--erro); font-weight: 700; text-align: center; }
+  .centro { justify-content: center; }
+
+  .resultado { padding-bottom: 0; }
+  .resultado-grade { display: grid; grid-template-columns: 0.75fr 1.25fr 1.1fr; align-items: start; gap: 16px; }
+  .resultado .cartao { padding: 24px; }
+  .resultado .cartao h3 { margin: 0 0 14px; font-size: 18px; }
+  .media { font-size: 22px; font-weight: 700; }
+  .media b { color: var(--destaque); font-size: 56px; line-height: 1.1; letter-spacing: -0.04em; }
+  .geral .botao { width: 100%; margin-top: 20px; }
+  .radar { width: 100%; height: auto; }
+  .grade { fill: none; stroke: var(--linha); }
+  .radar text { fill: var(--texto); font-size: 15px; font-weight: 650; }
+  #area { fill: var(--destaque); fill-opacity: 0.2; stroke: var(--destaque); stroke-width: 2.5; stroke-linejoin: round; }
+  .marcador { stroke: var(--superficie); stroke-width: 2; }
+  .legenda { margin-top: 10px; font-size: 14px; }
+  .leitura { margin-bottom: 10px; padding: 14px 16px; border: 1px solid; border-radius: 16px; }
+  .leitura h4 { margin: 0 0 4px; }
+  .leitura p, .reflexao { font-size: 14px; }
+  .bom { border-color: var(--verde-linha); background: var(--verde-fundo); }
+  .atencao { border-color: var(--quente-linha); background: var(--quente-fundo); }
+  dl { margin: 14px 0; }
+  dl > div { display: flex; justify-content: space-between; gap: 12px; padding-block: 8px; border-top: 1px solid var(--linha); font-size: 14px; }
+  dt { color: var(--texto-2); }
+  dd { margin: 0; font-weight: 800; }
+  .reflexao { padding: 16px; border-radius: 16px; background: var(--suave); }
+  .reflexao strong { display: block; color: var(--texto); }
+
+  .final { color: #fff; background: linear-gradient(125deg, #17266a, #2b46bd 52%, #6d3aa8); }
+  .final .titulo, .final .texto { max-width: 800px; }
+  .final .texto { color: #e9edff; }
+  .final .acoes { margin-top: 28px; }
+  .vazado { border-color: #fff; background: transparent; }
+  .final :focus-visible { outline-color: #ffc18f; }
+
+  @media (max-width: 1000px) { .resultado-grade { grid-template-columns: 1fr 1fr; } .resultado-grade > :nth-child(2) { order: -1; grid-column: 1 / -1; } .radar { max-width: 520px; margin: auto; } }
+  @media (max-width: 760px) {
+    .hero-grade, .blocos, .resultado-grade { grid-template-columns: 1fr; }
+    .hero-grade { gap: 44px; padding-block: 52px; }
+    .bloco { padding: 18px; }
+    .escala { font-size: 13px; }
+  }
+  @page { size: A4 landscape; margin: 8mm; }
+  @media print {
+    :global(:root), :global(:root[data-theme='dark']) { --fundo: #fff; --superficie: #fff; --suave: #f3f5ff; --texto: #171932; --texto-2: #565a70; --destaque: #263ed4; --linha: #d5daea; --verde-fundo: #eef9f4; --verde-linha: #cfe9dc; --quente-fundo: #fff4ec; --quente-linha: #f4d5c3; }
+    .hero, #objetivo, .avaliacao, .final, #imprimir { display: none; }
+    .resultado { width: 100%; padding: 0; }
+    .resultado .cabeca { max-width: none; margin-bottom: 10px; }
+    .resultado .titulo { margin-bottom: 4px; font-size: 26px; }
+    .resultado .kicker { margin-bottom: 4px; }
+    .resultado .texto { font-size: 11px; line-height: 1.35; }
+    .resultado-grade { grid-template-columns: 0.72fr 1.1fr 1.12fr; gap: 8px; }
+    .resultado-grade > :nth-child(2) { order: 0; grid-column: auto; }
+    .resultado .cartao { padding: 12px; box-shadow: none; break-inside: avoid; }
+    .resultado .cartao p, dl > div { font-size: 10px; line-height: 1.35; }
+    .media b { font-size: 38px; }
+    .leitura, .reflexao { padding: 8px; }
+    dl > div { padding-block: 3px; }
+  }
+</style>
