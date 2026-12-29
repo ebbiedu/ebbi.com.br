@@ -6,7 +6,7 @@
 
 **Microaprendizagem para transformar conhecimento em comportamento.**
 
-[![Build e deploy](https://github.com/ebbiedu/leadsoft-ebbi-website/actions/workflows/deploy.yml/badge.svg)](https://github.com/ebbiedu/leadsoft-ebbi-website/actions/workflows/deploy.yml)
+[![Build e deploy](https://github.com/ebbiedu/ebbi.com.br/actions/workflows/deploy.yml/badge.svg)](https://github.com/ebbiedu/ebbi.com.br/actions/workflows/deploy.yml)
 [![Astro 7](https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white)](https://astro.build)
 [![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-ebbi.com.br-263ED4?logo=github&logoColor=white)](https://ebbi.com.br)
@@ -73,8 +73,8 @@ O build também gera [`sitemap.xml`](https://ebbi.com.br/sitemap.xml), [`robots.
 Você precisa do [Git](https://git-scm.com) e do [Node.js](https://nodejs.org) 22.23.4 ou mais novo. A Action usa o Node 24.
 
 ```sh
-git clone https://github.com/ebbiedu/leadsoft-ebbi-website.git
-cd leadsoft-ebbi-website
+git clone https://github.com/ebbiedu/ebbi.com.br.git
+cd ebbi.com.br
 npm ci
 npm run dev
 ```
@@ -176,7 +176,7 @@ Também é possível publicar manualmente em **Actions → Build e deploy → Ru
 3. Confira a página nos temas claro e escuro, no celular e no computador.
 4. Abra um pull request explicando o que mudou e por quê.
 
-Encontrou um problema? [Abra uma issue](https://github.com/ebbiedu/leadsoft-ebbi-website/issues).
+Encontrou um problema? [Abra uma issue](https://github.com/ebbiedu/ebbi.com.br/issues).
 
 ## Créditos
 
